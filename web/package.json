@@ -1,0 +1,38 @@
+{
+  "name": "web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test helpers/checks.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint app helpers",
+    "typecheck": "tsc --noEmit",
+    "qa": "node verify.mjs && node compare.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@types/matter-js": "^0.20.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "framer-motion": "^12.23.24",
+    "matter-js": "^0.20.0",
+    "motion": "^12.23.24",
+    "next": "^16.5.3",
+    "playwright": "^1.60.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,59 @@
+name: Next.js CI
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [root, pages]
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_BASE_PATH: ${{ matrix.target == 'pages' && '/Destroy-This-Website' || '' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Verify application and helpers
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+      - uses: actions/cache@v5
+        with:
+          path: web/.next/cache
+          key: next-${{ matrix.target }}-${{ hashFiles('web/package-lock.json') }}-${{ github.sha }}
+          restore-keys: next-${{ matrix.target }}-${{ hashFiles('web/package-lock.json') }}-
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the export at its deployment path
+        run: |
+          serve_dir=out
+          if [ -n "$NEXT_PUBLIC_BASE_PATH" ]; then
+            serve_dir=preview
+            mkdir -p preview
+            cp -R out "preview$NEXT_PUBLIC_BASE_PATH"
+          fi
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory "$serve_dir" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node smoke.mjs
+      - uses: actions/upload-pages-artifact@v4
+        if: matrix.target == 'pages' && github.event_name != 'pull_request'
+        with:
+          path: web/out

@@ -1,0 +1,6 @@
+.DS_Store
+kit/
+web/qa/
+web/next-env.d.ts
+web/AGENTS.md
+.env*
